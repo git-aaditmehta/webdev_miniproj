@@ -11,13 +11,13 @@ app.use(cors());
 app.use(express.json());
 
 // Database Connection
-// Use 127.0.0.1 instead of localhost to avoid IPv6 issues
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/inventory';
 
-mongoose.connect(MONGO_URI)
-    .then(() => console.log('MongoDB connected successfully'))
-    .catch(err => console.error('MongoDB connection error:', err));
-
+const MONGO_URI = process.env.MONGO_URI;
+if (!MONGO_URI) {
+  console.error('MONGO_URI is not set. Add it to server/.env.');
+  process.exit(1);
+}
+const DB_NAME = process.env.DB_NAME || 'webdev';
 // Routes
 const productRoutes = require('./routes/products');
 app.use('/api/products', productRoutes);
@@ -26,6 +26,34 @@ app.get('/', (req, res) => {
     res.send('Inventory API is running');
 });
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+// Start server only after successful DB connection
+async function startServer() {
+    try {
+        await mongoose.connect(MONGO_URI, { dbName: DB_NAME, useNewUrlParser: true, useUnifiedTopology: true });
+        console.log('MongoDB connected successfully');
+
+        const server = app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+
+        // Graceful shutdown
+        const shutdown = (signal) => {
+            console.log(`Received ${signal}. Closing server and mongoose connection...`);
+            server.close(() => {
+                mongoose.connection.close(false, () => {
+                    console.log('Mongoose connection closed.');
+                    process.exit(0);
+                });
+            });
+        };
+
+        process.on('SIGINT', () => shutdown('SIGINT'));
+        process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+    } catch (err) {
+        console.error('MongoDB connection error:', err);
+        process.exit(1);
+    }
+}
+
+startServer();

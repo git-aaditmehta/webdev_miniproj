@@ -65,7 +65,7 @@ const Home = () => {
                                         {product.quantity}
                                     </span>
                                 </td>
-                                <td>${product.price.toFixed(2)}</td>
+                                <td>₹{product.price.toFixed(2)}</td>
                                 <td className="text-end">
                                     <Link to={`/edit/${product._id}`} className="btn btn-sm btn-outline-primary me-2">Edit</Link>
                                     <Button variant="outline-danger" size="sm" onClick={() => deleteProduct(product._id)}>Delete</Button>
