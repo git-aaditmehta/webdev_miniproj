@@ -21,6 +21,8 @@ const DB_NAME = process.env.DB_NAME || 'webdev';
 // Routes
 const productRoutes = require('./routes/products');
 app.use('/api/products', productRoutes);
+const ticketRoutes = require('./routes/tickets');
+app.use('/api/tickets', ticketRoutes);
 
 app.get('/', (req, res) => {
     res.send('Inventory API is running');
@@ -31,6 +33,7 @@ async function startServer() {
     try {
         await mongoose.connect(MONGO_URI, { dbName: DB_NAME, useNewUrlParser: true, useUnifiedTopology: true });
         console.log('MongoDB connected successfully');
+        console.log('Connected DB:', mongoose.connection.name, 'readyState:', mongoose.connection.readyState);
 
         const server = app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);

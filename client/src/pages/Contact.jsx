@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Form, Button, Container, Alert, Card, Row, Col } from 'react-bootstrap';
+import axios from 'axios';
 
 const Contact = () => {
     const [formData, setFormData] = useState({
@@ -8,16 +9,33 @@ const Contact = () => {
         message: ''
     });
     const [submitted, setSubmitted] = useState(false);
+    const [error, setError] = useState('');
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        // Simulate form submission
-        console.log('Contact form submitted:', formData);
-        setSubmitted(true);
+        setError('');
+
+        // Client-side basic email validation
+        const email = (formData.email || '').trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            setError('Please enter a valid email address.');
+            return;
+        }
+
+        try {
+            const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            await axios.post(`${API}/api/tickets`, formData);
+            setSubmitted(true);
+        } catch (err) {
+            console.error('Error submitting contact form:', err);
+            const msg = err?.response?.data?.message || 'There was an error sending your message. Please try again later.';
+            setError(msg);
+        }
     };
 
     return (
@@ -30,6 +48,8 @@ const Contact = () => {
                             {submitted ? (
                                 <Alert variant="success">Thank you for your message! We will get back to you soon.</Alert>
                             ) : (
+                                <>
+                                {error && <Alert variant="danger">{error}</Alert>}
                                 <Form onSubmit={handleSubmit}>
                                     <Form.Group className="mb-3">
                                         <Form.Label>Name</Form.Label>
@@ -47,6 +67,7 @@ const Contact = () => {
                                         <Button variant="primary" size="lg" type="submit">Send Message</Button>
                                     </div>
                                 </Form>
+                                </>
                             )}
                         </Card.Body>
                     </Card>
