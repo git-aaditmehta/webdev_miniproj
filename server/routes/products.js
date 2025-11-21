@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const Product = require('../models/Product');
 
-// GET all products
 router.get('/', async (req, res) => {
     try {
         const products = await Product.find();
@@ -12,7 +11,6 @@ router.get('/', async (req, res) => {
     }
 });
 
-// GET a single product
 router.get('/:id', async (req, res) => {
     try {
         const product = await Product.findById(req.params.id);
@@ -23,14 +21,13 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// POST a new product
 router.post('/', async (req, res) => {
     console.log('Received POST request:', req.body);
     const product = new Product({
         name: req.body.name,
         category: req.body.category,
-        quantity: Number(req.body.quantity), // Ensure number
-        price: Number(req.body.price),       // Ensure number
+        quantity: Number(req.body.quantity),
+        price: Number(req.body.price),
         description: req.body.description
     });
 
@@ -42,7 +39,6 @@ router.post('/', async (req, res) => {
     }
 });
 
-// PUT update product (quantity, details)
 router.put('/:id', async (req, res) => {
     try {
         const product = await Product.findById(req.params.id);
@@ -61,7 +57,6 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-// DELETE a product
 router.delete('/:id', async (req, res) => {
     try {
         const product = await Product.findById(req.params.id);

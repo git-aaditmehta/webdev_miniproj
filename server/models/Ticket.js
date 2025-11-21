@@ -8,5 +8,4 @@ const ticketSchema = new mongoose.Schema({
     status: { type: String, enum: ['open', 'closed', 'pending'], default: 'open' }
 }, { timestamps: true });
 
-// Bind explicitly to the 'tickets' collection
 module.exports = mongoose.model('Ticket', ticketSchema, 'tickets');

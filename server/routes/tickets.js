@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const Ticket = require('../models/Ticket');
 
-// Create a new ticket (from Contact form)
 router.post('/', async (req, res) => {
     try {
         const { name, email, subject, message } = req.body;
@@ -10,7 +9,6 @@ router.post('/', async (req, res) => {
             return res.status(400).json({ message: 'name, email and message are required' });
         }
 
-        // Basic email format validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
             return res.status(400).json({ message: 'Invalid email address' });
@@ -24,7 +22,6 @@ router.post('/', async (req, res) => {
     }
 });
 
-// GET all tickets (admin/debug)
 router.get('/', async (req, res) => {
     try {
         const tickets = await Ticket.find().sort({ createdAt: -1 });

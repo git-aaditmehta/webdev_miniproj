@@ -19,7 +19,6 @@ const Contact = () => {
         e.preventDefault();
         setError('');
 
-        // Client-side basic email validation
         const email = (formData.email || '').trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
